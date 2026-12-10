@@ -1,5 +1,5 @@
 // Caches the app so it works offline after the first visit.
-const CACHE = "ssat-vocab-v1";
+const CACHE = "ssat-vocab-v4";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "index.html"])));
   self.skipWaiting();
