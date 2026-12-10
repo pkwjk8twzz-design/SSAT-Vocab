@@ -442,6 +442,280 @@ const ROOTITEMS=[
 // word -> parts [form, meaning]
 const PARTS={abhor:[["ab-","away from"],["horr","shudder"]],acquiesce:[["ac-","toward"],["quies","rest"]],adversary:[["ad-","toward"],["vers","turn"]],affluent:[["af-","toward"],["flu","flow"]],aggravate:[["ag-","toward"],["grav","heavy"]],alleviate:[["al-","toward"],["lev","light"]],ambiguous:[["ambi-","both ways"],["ag","drive"]],amiable:[["am","love, friend"]],animosity:[["anim","spirit"]],apathy:[["a-","without"],["path","feeling"]],ardent:[["ard","burn"]],benevolent:[["bene","good"],["vol","wish"]],brevity:[["brev","short"]],candid:[["cand","white, shining"]],cease:[["cess","go, yield"]],chronic:[["chron","time"]],coerce:[["co-","together"],["erc","restrain"]],coherent:[["co-","together"],["her","stick"]],cohesive:[["co-","together"],["hes","stick"]],commend:[["com-","with"],["mend","entrust"]],compassion:[["com-","with"],["pass","feel"]],concise:[["cis","cut"]],condone:[["con-","with"],["don","give"]],conspicuous:[["spic","look"]],contend:[["con-","with"],["tend","stretch"]],copious:[["co-","together"],["op","wealth"]],cryptic:[["crypt","hidden"]],dauntless:[["-less","without"]],defer:[["dis-","apart"],["fer","carry"]],deplore:[["de-","completely"],["plor","weep"]],despondent:[["de-","down"],["spond","promise"]],deter:[["de-","away"],["terr","frighten"]],devoid:[["de-","away"],["void","empty"]],devout:[["de-","completely"],["vot","vow"]],diligent:[["di-","apart"],["lig","choose"]],discord:[["dis-","apart"],["cord","heart"]],disparage:[["dis-","apart"],["par","equal"]],divulge:[["di-","apart"],["vulg","crowd"]],dubious:[["dub","doubt"]],docile:[["doc","teach"]],eccentric:[["ex-","out"],["centr","center"]],elated:[["e-","out"],["lat","carried"]],eloquent:[["e-","out"],["loqu","speak"]],elusive:[["e-","out"],["lud","play, trick"]],ephemeral:[["epi-","on"],["hemer","day"]],exemplary:[["ex-","out"],["empl","take"]],exonerate:[["ex-","out"],["onus","burden"]],exuberant:[["uber","fruitful"]],feasible:[["fac","do, make"]],fervent:[["ferv","boil"]],flourish:[["flor","flower"]],fortitude:[["fort","strong"]],fugitive:[["fug","flee"]],gregarious:[["greg","group"]],hostile:[["host","enemy"]],humble:[["hum","earth"]],hypocrisy:[["hypo-","under"]],immense:[["im-","not"],["mens","measure"]],impartial:[["im-","not"],["part","side"]],impudent:[["im-","not"],["pud","shame"]],indignant:[["in-","not"],["dign","worthy"]],indolent:[["in-","not"],["dol","pain"]],inept:[["in-","not"],["apt","fit"]],inevitable:[["in-","not"],["evit","avoid"]],inherent:[["her","stick"]],inhibit:[["hab","hold"]],irate:[["ir","anger"]],languid:[["langu","weak"]],lenient:[["len","soft"]],lucid:[["luc","light"]],lucrative:[["lucr","gain"]],magnanimous:[["magn","great"],["anim","mind"]],malicious:[["mal","bad"]],mediocre:[["medi","middle"]],mundane:[["mund","world"]],negligent:[["leg","gather"]],nonchalant:[["non-","not"]],notorious:[["not","known"]],novice:[["nov","new"]],obstinate:[["ob-","against"],["stin","stand"]],ominous:[["omen","sign"]],opulent:[["op","wealth"]],ostentatious:[["os-","toward"],["tend","stretch"]],pacify:[["pac","peace"]],pensive:[["pens","weigh, think"]],plausible:[["plaus","applaud, please"]],prolific:[["prol","offspring"],["fic","make"]],provoke:[["pro-","forth"],["voc","call"]],prudent:[["pro-","forward"],["vid","see"]],reluctant:[["re-","against"],["luct","struggle"]],remorse:[["re-","again"],["mors","bite"]],repel:[["re-","back"],["pel","drive"]],resilient:[["re-","back"],["sil","jump"]],reticent:[["re-","back"],["tic","be silent"]],spontaneous:[["spont","willingly"]],subtle:[["sub-","under"],["til","weave"]],superficial:[["super-","above"],["faci","face"]],tangible:[["tang","touch"]],tenacious:[["ten","hold"]],timid:[["tim","fear"]],transient:[["trans-","across"]],unanimous:[["uni-","one"],["anim","mind"]],valiant:[["val","strong"]],verbose:[["verb","word"]],vigilant:[["vigil","awake"]],volatile:[["vol","fly"]],acute:[["acu","sharp"]]};
 function partsText(w){const p=PARTS[w];return p?p.map(x=>x[0]+" ("+x[1]+")").join(" + "):""}
+// ---------- BONUS + SKIM ----------
+const BONUS_RAW = `abdicate|H|resign, relinquish, step down|The king chose to abdicate the throne rather than rule a divided country.|inherit|celebrate|defend|expand
+abridge|M|shorten, condense, cut|The editor had to abridge the long novel so it fit in one volume.|expand|translate|praise|illustrate
+acclaimed|M|praised, celebrated, renowned|The acclaimed pianist received a standing ovation from the crowd.|criticized|unknown|retired|beginner
+acrid|H|harsh, bitter, biting|The acrid smoke made everyone's eyes water.|sweet|pleasant|thick|warm
+acumen|H|insight, shrewdness, sharpness|Her business acumen turned a small shop into a chain of stores.|clumsiness|wealth|patience|luck
+admonish|H|scold, warn, reprimand|The coach had to admonish the team for arriving late.|praise|reward|ignore|invite
+ambivalent|M|undecided, conflicted, torn|She felt ambivalent about moving, excited for the city yet sad to leave her friends.|certain|angry|delighted|careless
+ascetic|H|austere, self-denying, strict|The monk led an ascetic life with no luxuries.|lavish|sociable|careless|cheerful
+bombastic|H|pompous, inflated, grandiose|The senator's bombastic speech was full of big words and little substance.|humble|brief|quiet|honest
+cordial|M|friendly, warm, gracious|The hosts gave us a cordial welcome at the door.|hostile|cold|suspicious|hurried
+fickle|M|changeable, unreliable, inconstant|His fickle interests changed from one hobby to the next every week.|loyal|steady|determined|generous
+furtive|M|secretive, sneaky, stealthy|He cast a furtive glance at his neighbor's answer sheet.|bold|open|angry|proud
+loquacious|H|talkative, chatty, wordy|The loquacious guide never stopped talking during the tour.|silent|shy|tired|polite
+onerous|H|burdensome, demanding, heavy|Cleaning the entire stadium alone was an onerous task.|easy|enjoyable|brief|pointless
+placate|M|soothe, appease, calm|He tried to placate the angry customer with a refund.|annoy|ignore|argue with|thank
+repugnant|H|repulsive, disgusting, offensive|The repugnant smell from the trash drove everyone from the room.|delightful|familiar|faint|mild
+aggrandize|H|exaggerate, enlarge, glorify|He tried to aggrandize his role in the project to impress the boss.|downplay|hide|share|finish
+amalgamate|H|combine, merge, blend|The two small schools will amalgamate into one large academy.|divide|close|compete|rename
+ameliorate|H|improve, ease, better|New safety rules helped ameliorate the dangerous working conditions.|worsen|ignore|measure|create
+attenuate|H|weaken, reduce, lessen|Thick walls attenuate the noise from the street.|amplify|create|reflect|announce
+auspicious|H|promising, favorable, fortunate|The sunny morning was an auspicious start to the tournament.|gloomy|hasty|ordinary|dangerous
+bellicose|H|warlike, aggressive, hostile|The bellicose leader threatened war over a small border dispute.|peaceful|timid|wise|elderly
+burgeon|H|flourish, grow, expand|Small businesses began to burgeon along the new highway.|shrink|vanish|stall|relocate
+callow|H|immature, inexperienced, green|The callow recruit had never seen a real battle.|veteran|cunning|arrogant|skilled
+chagrin|H|embarrassment, dismay, annoyance|To his chagrin, he realized he had worn mismatched shoes all day.|pride|relief|amusement|confidence
+contrite|H|remorseful, sorry, apologetic|The contrite student apologized for breaking the window.|defiant|proud|puzzled|cheerful
+esoteric|H|obscure, specialized, mysterious|The professor's esoteric lecture confused all but a few experts.|common|simple|entertaining|loud
+euphemism|H|polite substitute, mild term, softer wording|Saying someone "passed away" is a euphemism for saying they died.|insult|rumor|slogan|contradiction
+exacerbate|H|worsen, aggravate, intensify|Scratching the rash will only exacerbate the itching.|soothe|cure|explain|hide
+flaccid|H|limp, floppy, soft|The flaccid balloon drooped the morning after the party.|rigid|colorful|heavy|tight
+germane|H|relevant, pertinent, related|Please keep your comments germane to the topic being discussed.|unrelated|rude|lengthy|famous
+idiosyncrasy|H|quirk, peculiarity, oddity|His habit of wearing two watches is a harmless idiosyncrasy.|tradition|talent|mistake|rule
+imbue|H|fill, infuse, inspire|A great teacher can imbue students with a love of reading.|drain|punish|test|remove
+innocuous|H|harmless, inoffensive, safe|The innocuous remark was never meant to hurt anyone.|harmful|shocking|rude|clever
+laudatory|H|praising, complimentary, admiring|The review was so laudatory that tickets sold out in a day.|critical|confusing|brief|boring
+obfuscate|H|confuse, obscure, muddle|Politicians sometimes obfuscate the truth with long, vague answers.|clarify|reveal|repeat|simplify
+obtuse|H|dull, slow, dense|He was too obtuse to understand the obvious hint.|sharp|alert|polite|cheerful
+parsimonious|H|stingy, miserly, tight-fisted|The parsimonious old man never left a tip.|generous|wealthy|hungry|careless
+perturb|H|disturb, upset, unsettle|The strange noise began to perturb the campers.|calm|amuse|entertain|inform
+quiescent|H|inactive, dormant, still|The volcano had been quiescent for centuries.|erupting|growing|noisy|famous
+remonstrate|H|protest, object, complain|Residents came to remonstrate against the new parking rules.|agree|celebrate|vote|apologize
+ruse|M|trick, ploy, scheme|The fire alarm was a ruse to get everyone out of the room.|accident|reward|rule|prize
+superfluous|H|unnecessary, excessive, extra|Delete the superfluous words to make your essay tighter.|essential|brief|clear|complex
+vacillate|H|waver, hesitate, fluctuate|She continued to vacillate between the two colleges.|decide|insist|argue|celebrate
+vernacular|H|everyday speech, native language, dialect|The author wrote in the vernacular so ordinary people could read the book.|formal etiquette|ancient writing|secret code|poetry
+connoisseur|H|expert, judge, authority|A wine connoisseur can identify a vintage by its smell.|beginner|merchant|tourist|chef
+conniving|H|scheming, plotting, devious|The conniving clerk planned to blame his coworker for the loss.|honest|helpful|careless|nervous
+egress|H|exit, way out, departure|Fire laws require a clear egress from every classroom.|entrance|window|alarm|ceiling
+exalt|H|glorify, honor, elevate|The poem was written to exalt the heroes of the war.|insult|forget|bury|question
+extol|H|praise, laud, applaud|Reviewers continue to extol the film's stunning visuals.|criticize|ignore|copy|measure
+ignoble|H|dishonorable, shameful, base|Cheating to win the race was an ignoble act.|honorable|brave|famous|careless
+incisive|H|sharp, penetrating, keen|Her incisive questions exposed the flaw in the plan.|vague|gentle|lengthy|random
+insolent|H|rude, disrespectful, impertinent|The insolent student rolled his eyes at the teacher.|polite|shy|exhausted|clever
+meritorious|H|deserving, praiseworthy, admirable|He received a medal for meritorious service.|disgraceful|ordinary|careless|ancient
+noxious|H|harmful, poisonous, toxic|The factory released noxious fumes into the air.|fragrant|harmless|invisible|warm
+permeate|H|spread through, saturate, pervade|The smell of fresh bread seemed to permeate the whole house.|avoid|escape|block|leave
+reprehensible|H|blameworthy, shameful, deplorable|Stealing from a charity is a reprehensible act.|admirable|accidental|common|legal
+sate|H|satisfy, fill up, quench|A big dinner was enough to sate his hunger.|increase|ignore|delay|hide
+precocious|H|advanced, gifted, mature for one's age|The precocious child was reading novels at age five.|childish|slow|lazy|rude
+pilfer|M|steal, swipe, take|Someone tried to pilfer coins from the fountain.|donate|count|polish|bury`;
+const SKIM_RAW = `abyss|deep gap, bottomless pit
+ail|to trouble or sicken
+akin|similar, related
+allege|claim without proof
+amorphous|shapeless
+antagonistic|hostile, opposing
+antipathy|strong dislike
+apprehension|anxiety, fear
+arbitrary|based on whim, not reason
+ascertain|find out for sure
+assail|attack
+assent|agree
+avarice|greed
+barrage|heavy, rapid attack
+bashful|shy
+bastion|stronghold
+bedlam|chaos, uproar
+bemoan|lament, complain about
+benign|harmless, kind
+bequest|gift left in a will
+brandish|wave threateningly
+brash|bold, hasty
+brittle|easily broken
+cache|hidden store
+capitulate|surrender
+cascade|waterfall, flow down
+cauterize|burn to seal a wound
+censor|remove objectionable material
+chasm|deep gap
+coalesce|come together
+composure|calmness
+condescending|talking down to people
+confound|confuse
+congenial|pleasant, agreeable
+conjure|summon, call to mind
+consensus|general agreement
+counterfeit|fake
+cower|shrink in fear
+creed|set of beliefs
+deft|skillful, quick
+depict|portray
+deviate|stray
+disavow|deny knowledge or responsibility
+discreet|careful, tactful
+dispel|drive away
+dissect|cut apart to study
+distend|swell, stretch out
+dormant|inactive, sleeping
+egotist|self-centered person
+elegy|sad poem of mourning
+elongate|lengthen
+embryonic|undeveloped, early stage
+epitome|perfect example
+eradicate|wipe out
+erratic|unpredictable
+evade|avoid
+excavate|dig out
+exquisite|delicately beautiful
+extravagant|wasteful, lavish
+facet|one side or aspect
+fallacy|false belief
+fallow|unplanted, inactive
+falter|stumble, hesitate
+fathom|understand deeply
+feign|pretend
+flamboyant|showy
+fleeting|very brief
+flotsam|floating wreckage
+fluctuate|rise and fall
+foolhardy|recklessly bold
+fulcrum|pivot point
+glean|gather bit by bit
+haphazard|random
+hinder|obstruct
+hoard|stockpile
+impasse|deadlock
+impulsive|acting without thinking
+inane|silly, pointless
+incite|stir up
+incognito|disguised
+infiltrate|enter secretly
+innate|inborn
+insinuate|hint slyly
+inundate|flood
+invoke|call upon
+jaded|worn out, bored
+jargon|specialized language
+jeer|mock
+knoll|small hill
+lavish|extravagant
+lofty|very high, noble
+luminous|glowing
+meddle|interfere
+menace|threat
+mirage|illusion
+morose|gloomy
+muddled|confused
+mystify|puzzle
+narcissism|excessive self-love
+negate|cancel out
+noncommittal|unwilling to take a side
+nostalgic|longing for the past
+null|having no value
+paltry|small, worthless
+paradigm|model, pattern
+parody|mocking imitation
+partisan|biased supporter
+plunder|loot
+pompous|self-important
+porous|full of tiny holes
+pretentious|showy, falsely grand
+pristine|untouched, spotless
+prone|likely to (or lying face down)
+prophesy|predict
+pungent|sharp-smelling
+puny|small and weak
+qualm|doubt, uneasy feeling
+ravenous|extremely hungry
+raze|tear down
+recalcitrant|stubbornly resistant
+refute|prove wrong
+renounce|give up
+repress|hold back
+reprimand|scold
+rue|regret
+ruminate|think deeply
+rustic|country-like
+sedate|calm, slow
+seclude|isolate
+shrewd|clever
+solitary|alone
+somber|dark, serious
+stagnate|become stale
+stringent|strict
+subside|die down
+succinct|brief
+sullied|stained
+surrogate|substitute
+taunt|mock
+terse|brief, curt
+trite|overused
+tumult|uproar
+uncouth|crude
+undermine|weaken
+vibrant|lively
+wane|decrease
+wily|cunning
+wrath|rage
+zealous|passionate`;
+const BWORDS = BONUS_RAW.split("\n").map(l=>{const p=l.split("|");return {id:"b-"+p[0],word:p[0],level:p[1],syns:p[2].split(",").map(x=>x.trim()),sent:p[3],d:p.slice(4),week:10};});
+const BEXTRA = BWORDS.map(w=>({id:"bc-"+w.word,week:10,type:"In context",prompt:w.sent+"\n\nAs used above, \""+w.word+"\" most nearly means",choices:[w.syns[0],...w.d],answer:0,explain:w.word+" = "+w.syns.join(", ")+"."}));
+const BANA_RAW = `abdicate|ABDICATE is to RESIGN as DESERT is to|abandon|join|repair|honor|borrow|Synonyms
+abridge|ABRIDGE is to EXPAND as SHRINK is to|grow|fade|squeeze|measure|freeze|Antonyms
+acclaimed|ACCLAIMED is to CONDEMNED as RICH is to|poor|famous|generous|clever|cheerful|Antonyms
+acrid|ACRID is to SWEET as HARSH is to|gentle|loud|thick|strong|dark|Antonyms
+acumen|ACUMEN is to SHREWD as STRENGTH is to|powerful|tired|lifted|heavy|careful|Quality and the word that describes it
+admonish|ADMONISH is to PRAISE as SCOLD is to|compliment|shout|punish|warn|doubt|Antonyms
+ambivalent|AMBIVALENT is to CERTAIN as CONFUSED is to|clear|puzzled|worried|lost|sleepy|Antonyms
+ascetic|ASCETIC is to LUXURY as MINIMALIST is to|clutter|simplicity|art|sale|silence|Avoids
+bombastic|BOMBASTIC is to HUMBLE as LOUD is to|quiet|angry|crowded|bright|tall|Antonyms
+cordial|CORDIAL is to HOSTILE as WARM is to|cold|hot|kind|bright|fast|Antonyms
+fickle|FICKLE is to LOYAL as UNSTEADY is to|dependable|shaky|brief|weak|tiny|Antonyms
+furtive|FURTIVE is to SECRET as OPEN is to|public|hidden|quiet|locked|sad|Synonyms
+loquacious|LOQUACIOUS is to SILENT as GENEROUS is to|stingy|kind|rich|giving|tall|Antonyms
+onerous|ONEROUS is to EASY as HEAVY is to|light|solid|weighty|large|slow|Antonyms
+placate|PLACATE is to ANGER as COMFORT is to|distress|ease|hug|console|doctor|Relieves
+repugnant|REPUGNANT is to DISGUST as DELIGHTFUL is to|joy|anger|boredom|fear|distance|Causes a feeling
+aggrandize|AGGRANDIZE is to DOWNPLAY as ENLARGE is to|shrink|stretch|magnify|build|paint|Antonyms
+amalgamate|AMALGAMATE is to SEPARATE as MERGE is to|split|join|mix|combine|listen|Antonyms
+ameliorate|AMELIORATE is to WORSEN as HEAL is to|harm|cure|recover|mend|walk|Antonyms
+attenuate|ATTENUATE is to STRENGTHEN as DIM is to|brighten|darken|flicker|fade|paint|Antonyms
+auspicious|AUSPICIOUS is to OMINOUS as HOPEFUL is to|fearful|joyful|eager|calm|tall|Antonyms
+bellicose|BELLICOSE is to PEACEFUL as AGGRESSIVE is to|gentle|violent|bold|angry|round|Antonyms
+burgeon|BURGEON is to SHRINK as BLOOM is to|wither|open|grow|spread|sing|Antonyms
+callow|CALLOW is to EXPERIENCED as NAIVE is to|worldly|young|simple|gullible|loud|Antonyms
+chagrin|CHAGRIN is to EMBARRASSMENT as RAGE is to|anger|joy|sorrow|worry|table|Similar feelings
+contrite|CONTRITE is to APOLOGY as GRATEFUL is to|thanks|gift|smile|request|noise|Feeling and how it is expressed
+esoteric|ESOTERIC is to COMMON as RARE is to|frequent|valuable|strange|small|blue|Antonyms
+euphemism|EUPHEMISM is to GENTLE as INSULT is to|harsh|funny|brief|long|wet|Characteristic
+exacerbate|EXACERBATE is to SOOTHE as WORSEN is to|improve|hurt|spread|notice|paint|Antonyms
+flaccid|FLACCID is to FIRM as LIMP is to|stiff|weak|tired|bent|green|Antonyms
+germane|GERMANE is to IRRELEVANT as RELATED is to|unconnected|similar|close|useful|tasty|Antonyms
+idiosyncrasy|IDIOSYNCRASY is to QUIRK as GRIN is to|smile|frown|laugh|joke|cloud|Synonyms
+imbue|IMBUE is to DRAIN as FILL is to|empty|pour|cup|add|green|Antonyms
+innocuous|INNOCUOUS is to HARMFUL as SAFE is to|dangerous|secure|calm|small|yellow|Antonyms
+laudatory|LAUDATORY is to CRITICAL as GENEROUS is to|selfish|kind|wealthy|gentle|tall|Antonyms
+obfuscate|OBFUSCATE is to CLARIFY as HIDE is to|reveal|cover|bury|lose|sing|Antonyms
+obtuse|OBTUSE is to QUICK as DULL is to|sharp|slow|boring|gray|wet|Antonyms
+parsimonious|PARSIMONIOUS is to GENEROUS as STINGY is to|giving|poor|careful|greedy|square|Antonyms
+perturb|PERTURB is to CALM as UPSET is to|soothe|bother|frighten|trouble|paint|Antonyms
+quiescent|QUIESCENT is to ACTIVE as STILL is to|moving|quiet|frozen|dead|salty|Antonyms
+remonstrate|REMONSTRATE is to AGREE as PROTEST is to|accept|object|march|shout|soft|Antonyms
+ruse|RUSE is to TRICK as ROUTE is to|path|map|journey|car|cloud|Synonyms
+superfluous|SUPERFLUOUS is to NECESSARY as EXTRA is to|essential|additional|spare|bonus|tasty|Antonyms
+vacillate|VACILLATE is to WAVER as STROLL is to|walk|run|stop|jump|swim|Synonyms
+vernacular|VERNACULAR is to LANGUAGE as COTTAGE is to|home|garden|village|castle|river|Type of
+connoisseur|CONNOISSEUR is to EXPERT as NOVICE is to|beginner|teacher|buyer|critic|chair|Synonyms
+conniving|CONNIVING is to HONEST as CRUEL is to|kind|mean|bitter|cold|purple|Antonyms
+egress|EGRESS is to ENTRANCE as DEPART is to|arrive|leave|travel|wait|paint|Antonyms
+exalt|EXALT is to DEGRADE as RAISE is to|lower|lift|build|carry|taste|Antonyms
+extol|EXTOL is to CRITICIZE as PRAISE is to|blame|thank|admire|clap|cloud|Antonyms
+ignoble|IGNOBLE is to HONORABLE as SHAMEFUL is to|proud|guilty|sorry|quiet|round|Antonyms
+incisive|INCISIVE is to BLUNT as SHARP is to|dull|keen|pointed|bright|wet|Antonyms
+insolent|INSOLENT is to RESPECTFUL as RUDE is to|polite|angry|loud|sharp|green|Antonyms
+meritorious|MERITORIOUS is to REWARD as GUILTY is to|punishment|trial|jail|crime|pillow|Deserves
+noxious|NOXIOUS is to HARM as SOOTHING is to|comfort|sleep|noise|medicine|tower|Causes
+permeate|PERMEATE is to PENETRATE as SOAK is to|saturate|dry|drain|freeze|whistle|Synonyms
+reprehensible|REPREHENSIBLE is to BLAME as ADMIRABLE is to|praise|fear|pity|doubt|table|Deserves
+sate|SATE is to HUNGER as QUENCH is to|thirst|water|speed|cup|window|Relieves
+precocious|PRECOCIOUS is to ADVANCED as TARDY is to|late|early|polite|absent|yellow|Synonyms
+pilfer|PILFER is to STEAL as NIBBLE is to|eat|cook|taste|chew|spin|Small-scale version of`;
+BANA_RAW.split("\n").forEach(l=>{const r=l.split("|");BEXTRA.push({id:"ba-"+r[0],week:10,type:"Analogy",prompt:r[1]+" ____",choices:r.slice(2,7),answer:0,explain:"Relationship: "+r[7]+". Answer: "+r[2]+"."})});
+const SKIM = SKIM_RAW.split("\n").map(l=>l.split("|"));
 function itemFor(f){return ROOTITEMS.find(it=>it.forms.includes(f))}
 function partsHtml(w){const p=PARTS[w];if(!p)return"";return p.map(x=>{const it=itemFor(x[0]);const t=esc(x[0]+" ("+x[1]+")");return it?`<a href="#" class="lk" onclick="event.stopPropagation();goRoot('${it.f}');return false">${t}</a>`:t}).join(" + ")}
 function goWord(word){const w=WORDS.find(x=>x.word===word);if(!w)return;S.mode="study";S.week=w.week;S.level="All";S.missedOnly=false;store.set("week",w.week);buildDeck();const k=S.deck.findIndex(c=>c.w&&c.w.word===word);S.i=Math.max(0,k);S.flipped=false;render();window.scrollTo(0,0)}
@@ -489,7 +763,10 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 // ---------- DECKS ----------
 function buildDeck(){
   let d=[];
-  if(S.week===9){
+  if(S.week===11){d=[]}
+  else if(S.week===10){
+    d=S.mode==="study"?BWORDS.map(w=>({kind:"word",id:w.id,w})):BWORDS.map(w=>({kind:"syn",id:w.id,w})).concat(BEXTRA.map(e=>({kind:"extra",id:e.id,e,week:10})));
+  }else if(S.week===9){
     d=S.mode==="study"?ROOTITEMS.map(it=>({kind:"root",id:"r-"+it.f,it,week:9})):ROOTITEMS.flatMap(it=>[{kind:"rootA",id:"ra-"+it.f,it,week:9},{kind:"rootB",id:"rb-"+it.f,it,week:9}]);
   }else if(S.mode==="study"){d=WORDS.map(w=>({kind:"word",id:w.id,w}))}
   else{
@@ -510,7 +787,7 @@ function buildDeck(){
 function makeSynQuestion(w){
   const correct=pick(w.syns);
   const bad=new Set();const own=new Set(w.syns);
-  const pool=shuffle(WORDS.filter(x=>x!==w));
+  const pool=shuffle((w.week===10?BWORDS.concat(WORDS):WORDS).filter(x=>x!==w));
   for(const x of pool){const s=pick(x.syns);if(!own.has(s)&&s!==w.word&&!bad.has(s)){bad.add(s)}if(bad.size===4)break}
   const choices=shuffle([correct,...bad]);
   return {prompt:w.word.toUpperCase(),type:"Synonym",choices,answer:choices.indexOf(correct),explain:w.word+" = "+w.syns.join(", ")+(partsText(w.word)?". Parts: "+partsText(w.word):"")+(MNEM[w.word]?". Memory hook: "+MNEM[w.word]+".":"")};
@@ -521,10 +798,13 @@ function render(){
   const app=$("#app");
   const c=S.deck[S.i];
   const total=S.deck.length;
-  let h=`<h1>SSAT Vocab</h1>
+  let h=`<h1>SSAT Vocab</h1><div class="small" style="margin:-6px 0 8px"><a href="https://claude.ai/artifact/Ns3qSFumg73DFn5KLrg2uD" target="_blank" rel="noopener" style="color:var(--accent)">Open 4-week study plan</a> (sign in to Claude to view)</div>
   <div class="bar">
    <div class="seg">${["study","quiz"].map(m=>`<button class="${S.mode===m?"on":""}" onclick="setMode('${m}')">${m==="study"?"Study":"Quiz"}</button>`).join("")}</div>
-   <div class="seg">${[1,2,3,4,9,0].map(w=>`<button class="${S.week===w?"on":""}" onclick="setWeek(${w})">${w===0?"All":w===9?"Roots":"Wk "+w}</button>`).join("")}</div>
+   <div class="seg">${[1,2,3,4,0].map(w=>`<button class="${S.week===w?"on":""}" onclick="setWeek(${w})">${w===0?"All":"Wk "+w}</button>`).join("")}</div>
+  </div>
+  <div class="bar">
+   <div class="seg">${[[9,"Roots"],[10,"Bonus"],[11,"Skim"]].map(([w,t])=>`<button class="${S.week===w?"on":""}" onclick="setWeek(${w})">${t}</button>`).join("")}</div>
   </div>
   <div class="bar">
    <div class="seg">${["All","M","H"].map(l=>`<button class="${S.level===l?"on":""}" onclick="setLevel('${l}')">${l==="All"?"All levels":l==="M"?"Medium":"Hard"}</button>`).join("")}</div>
@@ -532,6 +812,10 @@ function render(){
   </div>
   ${S.mode==="quiz"?`<div class="bar"><div class="seg" style="padding:0 6px"><select onchange="setType(this.value)" style="border:0;background:transparent;color:var(--ink);font-size:15px;padding:9px 4px">${["All","Synonym","Analogy","In context","Find the synonym"].map(t=>`<option ${S.type===t?"selected":""} value="${t}">${t==="All"?"All card types":t}</option>`).join("")}</select></div></div>`:""}
   <div class="stats"><span>${total?`Card ${S.i+1} of ${total}`:"No cards"}</span><span>Quiz score: ${stats.right}/${stats.total}</span></div>`;
+  if(S.week===11){
+    h+=`<div class="card"><div class="tag">Skim list (read-only, ${SKIM.length} words)</div><div class="small" style="text-align:left;margin:0 0 8px">Just recognize these. No quiz. Skim a few each day.</div>${SKIM.slice().sort((a,b)=>a[0]<b[0]?-1:1).map(([w,m])=>`<div style="padding:6px 0;border-top:1px solid var(--line)"><b>${w}</b> <span style="color:var(--muted)">${esc(m)}</span></div>`).join("")}</div>`;
+    app.innerHTML=h;return;
+  }
   if(!total){h+=`<div class="card"><div class="q">No cards match these filters.${S.missedOnly?" You have no missed cards yet.":""}</div></div>`;app.innerHTML=h;return}
   if(S.mode==="study"&&c.kind==="root"){
     const it=c.it,ws=itemWords(it);
@@ -540,9 +824,9 @@ function render(){
      ${S.flipped?`<div class="syn">${esc(it.m)}</div><div class="hook">Examples: ${it.ex.join(", ")}</div>${ws.length?`<div class="hook">In your 200 words (tap to open):<br>${ws.map(x=>`<a href="#" class="lk" onclick="event.stopPropagation();goWord('${x}');return false"><b>${x}</b></a> <span style="color:var(--muted)">= ${esc(partsText(x))}</span>`).join("<br>")}</div>`:""}`:`<div class="hint">Tap to see meaning</div>`}</div>
      <div class="row"><button class="btn bad" onclick="mark('${c.id}',false)">Missed</button><button class="btn good" onclick="mark('${c.id}',true)">Got it</button></div>`;
   }else if(S.mode==="study"){
-    h+=`<div class="card" onclick="flip()"><div class="tag">${c.w.level==="H"?"Hard":"Medium"} · Week ${c.w.week}</div>
+    h+=`<div class="card" onclick="flip()"><div class="tag">${c.w.level==="H"?"Hard":"Medium"} · ${c.w.week===10?"Bonus":"Week "+c.w.week}</div>
      <div class="pic">${picSvg(c.w.word)}</div><div class="word">${c.w.word}</div>
-     ${S.flipped?`<div class="syn">${c.w.syns.join("<br>")}</div><div class="hook">Memory hook: ${esc(MNEM[c.w.word]||"")}</div>${PARTS[c.w.word]?`<div class="hook">Word parts (tap a part to open it): ${partsHtml(c.w.word)}</div>`:""}`:`<div class="hint">Tap to see synonyms</div>`}</div>
+     ${S.flipped?`<div class="syn">${c.w.syns.join("<br>")}</div>${MNEM[c.w.word]?`<div class="hook">Memory hook: ${esc(MNEM[c.w.word])}</div>`:""}${c.w.sent?`<div class="hook">Example: ${esc(c.w.sent)}</div>`:""}${PARTS[c.w.word]?`<div class="hook">Word parts (tap a part to open it): ${partsHtml(c.w.word)}</div>`:""}`:`<div class="hint">Tap to see synonyms</div>`}</div>
      <div class="row"><button class="btn bad" onclick="mark('${c.id}',false)">Missed</button><button class="btn good" onclick="mark('${c.id}',true)">Got it</button></div>`;
   }else{
     if(!S.q){S.q=c.kind==="syn"?makeSynQuestion(c.w):(c.kind==="rootA"||c.kind==="rootB")?makeRootQuestion(c):shuffleQ(c.e)}
