@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="SSAT Vocab">
+<meta name="theme-color" content="#1f4e79">
+<title>SSAT Vocab</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1c1e21;--muted:#6b7280;--accent:#1f4e79;--good:#1e8e3e;--bad:#c5221f;--line:#d9dce1}
+@media(prefers-color-scheme:dark){:root{--bg:#111316;--card:#1c1f24;--ink:#eceef1;--muted:#9aa1ab;--accent:#6ea8e0;--good:#4cc27a;--bad:#f0706b;--line:#343a42}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,Arial,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{max-width:560px;margin:0 auto;padding:12px 14px 28px}
+h1{font-size:20px;margin:6px 0 10px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:transparent;color:var(--ink);padding:9px 12px;font-size:15px}
+.seg button.on{background:var(--accent);color:#fff}
+.stats{color:var(--muted);font-size:14px;margin:6px 2px 10px;display:flex;justify-content:space-between}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 18px;min-height:200px}
+.card .tag{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.word{font-size:34px;font-weight:700;margin:14px 0}
+.syn{font-size:22px;margin:10px 0}
+.q{font-size:19px;margin-bottom:14px;white-space:pre-wrap}
+.choice{display:block;width:100%;text-align:left;margin:8px 0;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:17px}
+.choice.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 18%,var(--card))}
+.choice.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--card))}
+.exp{margin-top:12px;color:var(--muted);font-size:15px}
+.row{display:flex;gap:10px;margin-top:12px}
+.btn{flex:1;padding:14px;border-radius:12px;border:0;font-size:17px;font-weight:600;background:var(--accent);color:#fff}
+.btn.good{background:var(--good)}.btn.bad{background:var(--bad)}.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.hint{color:var(--muted);font-size:14px;margin-top:10px;text-align:center}
+.small{font-size:13px;color:var(--muted);margin-top:18px;text-align:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ---------- DATA ----------
+// Format: word|level (M medium, H hard)|synonyms. Order = 50 words per week (Set 1..4).
+const RAW = `abate|M|subside, lessen, ease
+aloof|M|distant, detached, reserved
+ambiguous|M|unclear, vague, uncertain
+benevolent|M|kind, charitable, generous
+candid|M|frank, honest, open
+coerce|H|force, compel, pressure
+diligent|M|hardworking, industrious, careful
+elusive|M|evasive, hard to catch, slippery
+frugal|M|thrifty, economical, sparing
+gregarious|H|sociable, outgoing, friendly
+hamper|M|hinder, impede, obstruct
+impartial|M|unbiased, neutral, fair
+lucid|M|clear, understandable, rational
+meticulous|M|careful, painstaking, precise
+obsolete|M|outdated, outmoded, old-fashioned
+placid|M|calm, tranquil, peaceful
+reticent|H|reserved, quiet, uncommunicative
+scant|M|meager, insufficient, scarce
+tenacious|H|persistent, stubborn, determined
+trivial|M|insignificant, minor, petty
+audacious|H|bold, daring, fearless
+brevity|M|shortness, conciseness
+contempt|H|scorn, disdain, disrespect
+deter|M|discourage, prevent, dissuade
+fervent|H|passionate, ardent, intense
+abhor|H|detest, loathe, despise
+adamant|H|unyielding, firm, determined
+affluent|M|wealthy, prosperous, rich
+amiable|M|friendly, pleasant, good-natured
+anguish|M|agony, distress, torment
+arrogant|M|conceited, overbearing, proud
+avid|M|eager, enthusiastic, keen
+bewilder|M|confuse, baffle, puzzle
+bland|M|tasteless, dull, mild
+bleak|M|gloomy, dreary, grim
+cease|M|stop, halt, end
+chaos|M|disorder, confusion, turmoil
+cunning|M|sly, crafty, clever
+daunt|H|intimidate, discourage, dismay
+defiant|M|rebellious, resistant, disobedient
+devout|H|pious, religious, devoted
+earnest|M|sincere, serious, heartfelt
+exuberant|H|joyful, lively, high-spirited
+fatigue|M|exhaustion, weariness, tiredness
+feeble|M|weak, frail, powerless
+flourish|M|thrive, prosper, bloom
+gaudy|H|flashy, garish, showy
+gaunt|H|thin, haggard, bony
+glum|M|gloomy, sullen, downcast
+hostile|M|unfriendly, antagonistic, aggressive
+alleviate|M|relieve, ease, lessen
+animosity|H|hostility, ill will, resentment
+arduous|M|difficult, strenuous, exhausting
+austere|H|severe, stern, plain
+belligerent|H|hostile, combative, aggressive
+blatant|M|obvious, flagrant, glaring
+concise|M|brief, succinct, to the point
+condone|H|excuse, overlook, forgive
+copious|M|abundant, plentiful, ample
+cryptic|H|mysterious, puzzling, obscure
+dauntless|H|fearless, intrepid, brave
+dubious|M|doubtful, questionable, uncertain
+eccentric|M|odd, peculiar, unconventional
+eloquent|M|expressive, articulate, persuasive
+feasible|M|possible, workable, practical
+futile|M|useless, pointless, hopeless
+haughty|H|arrogant, proud, snobbish
+impetuous|H|impulsive, rash, hasty
+indolent|H|lazy, idle, sluggish
+lethargic|M|sluggish, drowsy, listless
+mundane|M|ordinary, everyday, routine
+novice|M|beginner, amateur, newcomer
+ominous|H|threatening, foreboding, menacing
+pensive|H|thoughtful, reflective, dreamy
+prudent|M|wise, sensible, cautious
+humble|M|modest, meek, unpretentious
+hypocrisy|H|insincerity, pretense, deceit
+idle|M|inactive, unoccupied, unused
+immense|M|huge, vast, enormous
+indignant|H|outraged, resentful, offended
+inhibit|H|restrain, hold back, hinder
+intricate|M|complex, elaborate, detailed
+irate|M|furious, enraged, angry
+keen|M|sharp, eager, perceptive
+languid|H|sluggish, drooping, slow
+malicious|H|spiteful, hateful, vicious
+menial|H|lowly, unskilled, humble
+mimic|M|imitate, copy, mock
+minuscule|M|tiny, minute, microscopic
+negligent|M|careless, neglectful, lax
+nimble|M|agile, quick, spry
+notorious|H|infamous, disreputable, ill-famed
+oblivious|H|unaware, unmindful, heedless
+obscure|M|unclear, hidden, little known
+opulent|H|luxurious, lavish, rich
+pacify|M|calm, soothe, appease
+peril|M|danger, risk, hazard
+plausible|M|believable, credible, reasonable
+prolific|H|productive, fruitful, abundant
+hardy|M|sturdy, tough, robust
+adversary|M|opponent, enemy, rival
+aggravate|M|worsen, irritate, annoy
+apathy|H|indifference, unconcern, disinterest
+astute|H|shrewd, perceptive, clever
+bolster|M|support, strengthen, reinforce
+brazen|H|shameless, bold, impudent
+cohesive|H|unified, united, tightly bound
+commend|M|praise, applaud, compliment
+disparage|H|belittle, denigrate, criticize
+divulge|H|reveal, disclose, confess
+docile|H|obedient, submissive, gentle
+dwindle|M|decrease, shrink, diminish
+elated|M|overjoyed, jubilant, thrilled
+exemplary|M|model, ideal, admirable
+exonerate|H|clear, absolve, acquit
+fortitude|H|courage, endurance, strength
+frivolous|M|silly, trivial, lighthearted
+fugitive|M|runaway, escapee, refugee
+impudent|H|rude, insolent, disrespectful
+inept|M|clumsy, unskilled, incompetent
+inevitable|M|unavoidable, certain, inescapable
+jovial|M|cheerful, merry, jolly
+lament|H|mourn, grieve, regret
+lenient|M|merciful, easygoing, tolerant
+mediocre|M|average, ordinary, so-so
+provoke|M|incite, stir up, irritate
+rebuke|H|scold, reprimand, reproach
+reluctant|M|unwilling, hesitant, loath
+remorse|H|regret, guilt, sorrow
+repel|M|drive away, repulse, disgust
+resilient|H|tough, flexible, quick to recover
+reverence|H|respect, awe, veneration
+rigid|M|stiff, inflexible, firm
+ruthless|M|merciless, cruel, pitiless
+sage|H|wise, learned, knowledgeable
+scrutinize|M|examine, inspect, study
+skeptical|M|doubtful, suspicious, unconvinced
+solemn|M|serious, grave, formal
+spontaneous|M|unplanned, impulsive, natural
+squander|H|waste, fritter away, misuse
+stagnant|H|motionless, still, inactive
+stoic|H|unemotional, impassive, uncomplaining
+subtle|M|delicate, understated, slight
+superficial|M|shallow, surface-level, cursory
+tangible|H|touchable, real, concrete
+thwart|H|foil, frustrate, block
+timid|M|shy, fearful, bashful
+turbulent|M|stormy, chaotic, violent
+unanimous|M|in complete agreement, united
+vindictive|H|vengeful, spiteful, revengeful
+acquiesce|H|comply, yield, consent
+adept|M|skilled, proficient, expert
+ardent|H|passionate, zealous, eager
+banal|H|trite, unoriginal, ordinary
+capricious|H|unpredictable, fickle, changeable
+clandestine|H|secret, covert, hidden
+conspicuous|M|noticeable, obvious, prominent
+deplore|H|condemn, regret, lament
+despondent|H|hopeless, dejected, gloomy
+diminutive|M|tiny, small, petite
+enigma|H|puzzle, mystery, riddle
+ephemeral|H|fleeting, short-lived, brief
+fastidious|H|fussy, meticulous, picky
+gullible|M|naive, trusting, easily fooled
+laconic|H|brief, terse, using few words
+magnanimous|H|generous, forgiving, noble
+nonchalant|H|casual, unconcerned, calm
+obstinate|M|stubborn, headstrong, unyielding
+ostentatious|H|showy, flashy, pretentious
+pragmatic|M|practical, realistic, sensible
+quandary|H|dilemma, predicament, bind
+sporadic|M|occasional, irregular, scattered
+tedious|M|boring, tiresome, monotonous
+transient|H|temporary, passing, brief
+verbose|H|wordy, long-winded, rambling
+vague|M|unclear, hazy, indefinite
+valiant|M|brave, courageous, heroic
+vehement|H|forceful, intense, passionate
+venerate|H|revere, honor, worship
+vigilant|M|watchful, alert, attentive
+vindicate|H|clear, justify, defend
+volatile|H|unstable, explosive, unpredictable
+wary|M|cautious, careful, suspicious
+whimsical|H|playful, fanciful, quirky
+wither|M|shrivel, fade, wilt
+wretched|H|miserable, pitiful, unhappy
+acute|M|sharp, severe, intense
+arid|M|dry, parched, barren
+chronic|M|lasting, persistent, long-term
+coherent|M|logical, clear, consistent
+compassion|M|sympathy, pity, kindness
+contend|H|compete, argue, struggle
+defer|H|postpone, delay, put off
+devoid|H|lacking, empty, without
+discord|H|disagreement, conflict, friction
+frail|M|weak, delicate, fragile
+inherent|H|built-in, innate, natural
+lucrative|H|profitable, rewarding, gainful
+meander|H|wander, ramble, wind
+zenith|H|peak, summit, top`;
+
+// Extra hand-written cards (analogies, passages). Add more here.
+// {id, week (0 = any), type, prompt, choices[], answer (index), explain}
+const EXTRA = [
+ {id:"x-a1",week:0,type:"Analogy",prompt:"DILIGENT is to HARDWORKING as PLACID is to ____",choices:["calm","loud","angry","busy","tall"],answer:0,explain:"Synonyms. Diligent means hardworking; placid means calm."},
+ {id:"x-a2",week:0,type:"Analogy",prompt:"GREGARIOUS is to SHY as FRUGAL is to ____",choices:["thrifty","wasteful","careful","rich","poor"],answer:1,explain:"Opposites. Gregarious is the opposite of shy; frugal is the opposite of wasteful."},
+ {id:"x-a3",week:0,type:"Analogy",prompt:"DISLIKE is to CONTEMPT as LIKE is to ____",choices:["hatred","adoration","ignore","borrow","wonder"],answer:1,explain:"Degree. Contempt is extreme dislike; adoration is extreme like."},
+ {id:"x-a4",week:0,type:"Analogy",prompt:"NOVICE is to EXPERIENCE as MISER is to ____",choices:["generosity","money","greed","coins","bank"],answer:0,explain:"Lacks. A novice lacks experience; a miser lacks generosity."},
+ {id:"x-a5",week:0,type:"Analogy",prompt:"REBEL is to DEFIANT as SCHOLAR is to ____",choices:["studious","lazy","noisy","fearful","wealthy"],answer:0,explain:"Person and trait. A rebel is defiant; a scholar is studious."},
+ {id:"x-a6",week:0,type:"Analogy",prompt:"EXONERATE is to BLAME as ALLEVIATE is to ____",choices:["pain","joy","blame","praise","time"],answer:0,explain:"Action and what it removes. Exonerate removes blame; alleviate eases pain."},
+ {id:"x-p1",week:1,type:"In context",prompt:"The coach was candid about the team's chances: she told them plainly that they were underprepared.\n\nAs used above, \"candid\" most nearly means",choices:["frank","angry","hopeful","secretive","gentle"],answer:0,explain:"Clue: 'told them plainly.' Candid = frank, honest."},
+ {id:"x-p2",week:1,type:"Find the synonym",prompt:"After the storm, the wind began to abate. By evening the rain had subsided, and the town finally grew quiet.\n\nWhich word in the passage is closest in meaning to \"abate\"?",choices:["storm","subsided","evening","quiet","finally"],answer:1,explain:"'Subsided' means lessened, same as abate."}
+];
+
+// ---------- STATE ----------
+const WORDS = RAW.split("\n").map((l,i)=>{const [w,lv,s]=l.split("|");return {id:"w-"+w,word:w,level:lv,syns:s.split(",").map(x=>x.trim()),week:Math.floor(i/50)+1};});
+const ALL_SYNS = WORDS.map(w=>w.syns);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let S={mode:"study",week:store.get("week",1),level:"All",missedOnly:false,deck:[],i:0,flipped:false,answered:null,q:null};
+let missed=new Set(store.get("missed",[]));
+let stats=store.get("stats",{right:0,total:0});
+const $=s=>document.querySelector(s);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+// ---------- DECKS ----------
+function buildDeck(){
+  let d=[];
+  if(S.mode==="study"){d=WORDS.map(w=>({kind:"word",id:w.id,w}))}
+  else{
+    d=WORDS.map(w=>({kind:"syn",id:w.id,w}));
+    d=d.concat(EXTRA.map(e=>({kind:"extra",id:e.id,e,week:e.week})));
+  }
+  d=d.filter(c=>{
+    const wk=c.w?c.w.week:c.week;
+    if(S.week!==0&&wk!==0&&wk!==S.week)return false;
+    if(S.level!=="All"&&c.w&&c.w.level!==S.level)return false;
+    if(S.missedOnly&&!missed.has(c.id))return false;
+    return true;
+  });
+  S.deck=shuffle(d);S.i=0;S.flipped=false;S.answered=null;S.q=null;
+}
+function makeSynQuestion(w){
+  const correct=pick(w.syns);
+  const bad=new Set();const own=new Set(w.syns);
+  const pool=shuffle(WORDS.filter(x=>x!==w));
+  for(const x of pool){const s=pick(x.syns);if(!own.has(s)&&s!==w.word&&!bad.has(s)){bad.add(s)}if(bad.size===4)break}
+  const choices=shuffle([correct,...bad]);
+  return {prompt:w.word.toUpperCase(),type:"Synonym",choices,answer:choices.indexOf(correct),explain:w.word+" = "+w.syns.join(", ")};
+}
+
+// ---------- RENDER ----------
+function render(){
+  const app=$("#app");
+  const c=S.deck[S.i];
+  const total=S.deck.length;
+  let h=`<h1>SSAT Vocab</h1>
+  <div class="bar">
+   <div class="seg">${["study","quiz"].map(m=>`<button class="${S.mode===m?"on":""}" onclick="setMode('${m}')">${m==="study"?"Study":"Quiz"}</button>`).join("")}</div>
+   <div class="seg">${[1,2,3,4,0].map(w=>`<button class="${S.week===w?"on":""}" onclick="setWeek(${w})">${w===0?"All":"Wk "+w}</button>`).join("")}</div>
+  </div>
+  <div class="bar">
+   <div class="seg">${["All","M","H"].map(l=>`<button class="${S.level===l?"on":""}" onclick="setLevel('${l}')">${l==="All"?"All levels":l==="M"?"Medium":"Hard"}</button>`).join("")}</div>
+   <div class="seg"><button class="${S.missedOnly?"on":""}" onclick="toggleMissed()">Missed only (${missed.size})</button></div>
+  </div>
+  <div class="stats"><span>${total?`Card ${S.i+1} of ${total}`:"No cards"}</span><span>Quiz score: ${stats.right}/${stats.total}</span></div>`;
+  if(!total){h+=`<div class="card"><div class="q">No cards match these filters.${S.missedOnly?" You have no missed cards yet.":""}</div></div>`;app.innerHTML=h;return}
+  if(S.mode==="study"){
+    h+=`<div class="card" onclick="flip()"><div class="tag">${c.w.level==="H"?"Hard":"Medium"} · Week ${c.w.week}</div>
+     <div class="word">${c.w.word}</div>
+     ${S.flipped?`<div class="syn">${c.w.syns.join("<br>")}</div>`:`<div class="hint">Tap to see synonyms</div>`}</div>
+     <div class="row"><button class="btn bad" onclick="mark('${c.id}',false)">Missed</button><button class="btn good" onclick="mark('${c.id}',true)">Got it</button></div>`;
+  }else{
+    if(!S.q){S.q=c.kind==="syn"?makeSynQuestion(c.w):c.e}
+    const q=S.q;
+    h+=`<div class="card"><div class="tag">${q.type}</div><div class="q">${esc(q.prompt)}</div>`;
+    q.choices.forEach((ch,k)=>{
+      let cls="choice";if(S.answered!==null){if(k===q.answer)cls+=" right";else if(k===S.answered)cls+=" wrong"}
+      h+=`<button class="${cls}" ${S.answered!==null?"disabled":""} onclick="answer(${k})">${"ABCDE"[k]}. ${esc(ch)}</button>`;
+    });
+    if(S.answered!==null)h+=`<div class="exp">${esc(q.explain)}</div>`;
+    h+=`</div>`;
+    if(S.answered!==null)h+=`<div class="row"><button class="btn" onclick="next()">Next</button></div>`;
+  }
+  h+=`<div class="small">Progress is saved on this phone only.<br><a href="#" onclick="resetAll();return false" style="color:var(--muted)">Reset score and missed list</a></div>`;
+  app.innerHTML=h;
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+
+// ---------- ACTIONS ----------
+function setMode(m){S.mode=m;buildDeck();render()}
+function setWeek(w){S.week=w;store.set("week",w);buildDeck();render()}
+function setLevel(l){S.level=l;buildDeck();render()}
+function toggleMissed(){S.missedOnly=!S.missedOnly;buildDeck();render()}
+function flip(){S.flipped=!S.flipped;render()}
+function advance(){S.i++;if(S.i>=S.deck.length){S.deck=shuffle(S.deck);S.i=0}S.flipped=false;S.answered=null;S.q=null;render()}
+function mark(id,ok){if(ok)missed.delete(id);else missed.add(id);store.set("missed",[...missed]);advance()}
+function answer(k){
+  const c=S.deck[S.i];S.answered=k;
+  const ok=k===S.q.answer;stats.total++;if(ok)stats.right++;store.set("stats",stats);
+  if(ok)missed.delete(c.id);else missed.add(c.id);store.set("missed",[...missed]);render();
+}
+function next(){advance()}
+function resetAll(){if(confirm("Clear quiz score and missed list?")){missed=new Set();stats={right:0,total:0};store.set("missed",[]);store.set("stats",stats);buildDeck();render()}}
+
+buildDeck();render();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").catch(()=>{})}
+</script>
+</body>
+</html>
