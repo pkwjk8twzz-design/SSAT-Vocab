@@ -718,8 +718,8 @@ BANA_RAW.split("\n").forEach(l=>{const r=l.split("|");BEXTRA.push({id:"ba-"+r[0]
 const SKIM = SKIM_RAW.split("\n").map(l=>l.split("|"));
 function itemFor(f){return ROOTITEMS.find(it=>it.forms.includes(f))}
 function partsHtml(w){const p=PARTS[w];if(!p)return"";return p.map(x=>{const it=itemFor(x[0]);const t=esc(x[0]+" ("+x[1]+")");return it?`<a href="#" class="lk" onclick="event.stopPropagation();goRoot('${it.f}');return false">${t}</a>`:t}).join(" + ")}
-function goWord(word){const w=WORDS.find(x=>x.word===word);if(!w)return;S.mode="study";S.week=w.week;S.level="All";S.missedOnly=false;store.set("week",w.week);buildDeck();const k=S.deck.findIndex(c=>c.w&&c.w.word===word);S.i=Math.max(0,k);S.flipped=false;render();window.scrollTo(0,0)}
-function goRoot(f){S.mode="study";S.week=9;S.level="All";S.missedOnly=false;store.set("week",9);buildDeck();const k=S.deck.findIndex(c=>c.it&&c.it.f===f);S.i=Math.max(0,k);S.flipped=true;render();window.scrollTo(0,0)}
+function goWord(word){const w=WORDS.find(x=>x.word===word);if(!w)return;S.mode="study";S.week=w.week;S.level="All";S.missedOnly=false;saveWeek(w.week);buildDeck();const k=S.deck.findIndex(c=>c.w&&c.w.word===word);S.i=Math.max(0,k);S.flipped=false;render();window.scrollTo(0,0)}
+function goRoot(f){S.mode="study";S.week=9;S.level="All";S.missedOnly=false;saveWeek(9);buildDeck();const k=S.deck.findIndex(c=>c.it&&c.it.f===f);S.i=Math.max(0,k);S.flipped=true;render();window.scrollTo(0,0)}
 function itemWords(it){return WORDS.filter(w=>(PARTS[w.word]||[]).some(p=>it.forms.includes(p[0]))).map(w=>w.word)}
 function hasForm(word,it){return it.forms.some(f=>f.endsWith("-")?word.startsWith(f.slice(0,-1)):word.includes(f))}
 function makeRootQuestion(c){
@@ -752,10 +752,106 @@ function shuffleQ(e){const correct=e.choices[e.answer];const choices=shuffle(e.c
 // ---------- STATE ----------
 const WORDS = RAW.split("\n").map((l,i)=>{const [w,lv,s]=l.split("|");return {id:"w-"+w,word:w,level:lv,syns:s.split(",").map(x=>x.trim()),week:Math.floor(i/50)+1};});
 const ALL_SYNS = WORDS.map(w=>w.syns);
-const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let S={mode:"study",week:store.get("week",1),level:"All",type:"All",missedOnly:false,deck:[],i:0,flipped:false,answered:null,q:null};
-let missed=new Set(store.get("missed",[]));
-let stats=store.get("stats",{right:0,total:0});
+
+// ---------- PROFILES + SYNC ----------
+const SYNC_URL="https://ssat-vocab-66d64-default-rtdb.firebaseio.com";
+function sha256(str){const K=[];let n=2;while(K.length<64){let p=1;for(let i=2;i*i<=n;i++)if(n%i===0){p=0;break}if(p)K.push(Math.floor((Math.pow(n,1/3)%1)*4294967296));n++}
+ let H=[],m=2;while(H.length<8){let p=1;for(let i=2;i*i<=m;i++)if(m%i===0){p=0;break}if(p)H.push(Math.floor((Math.pow(m,.5)%1)*4294967296));m++}
+ const b=[...unescape(encodeURIComponent(str))].map(c=>c.charCodeAt(0));const l=b.length*8;b.push(128);while(b.length%64!==56)b.push(0);for(let i=7;i>=0;i--)b.push(i>3?0:(l>>>(i*8))&255);
+ const rr=(x,n)=>(x>>>n)|(x<<(32-n));
+ for(let o=0;o<b.length;o+=64){const w=[];for(let i=0;i<16;i++)w[i]=(b[o+i*4]<<24)|(b[o+i*4+1]<<16)|(b[o+i*4+2]<<8)|b[o+i*4+3];
+  for(let i=16;i<64;i++){const a=w[i-15],c=w[i-2];w[i]=(w[i-16]+(rr(a,7)^rr(a,18)^(a>>>3))+w[i-7]+(rr(c,17)^rr(c,19)^(c>>>10)))|0}
+  let [a,bb,c,d,e,f,g,h]=H;
+  for(let i=0;i<64;i++){const t1=(h+(rr(e,6)^rr(e,11)^rr(e,25))+((e&f)^(~e&g))+K[i]+w[i])|0;const t2=((rr(a,2)^rr(a,13)^rr(a,22))+((a&bb)^(a&c)^(bb&c)))|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0}
+  H=[(H[0]+a)|0,(H[1]+bb)|0,(H[2]+c)|0,(H[3]+d)|0,(H[4]+e)|0,(H[5]+f)|0,(H[6]+g)|0,(H[7]+h)|0]}
+ return H.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("")}
+const raw={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:(JSON.parse(v)??d)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let PFX="";
+const store={get:(k,d)=>raw.get(PFX+k,d),set:(k,v)=>raw.set(PFX+k,v)};
+const DEV=(()=>{let d=raw.get("dev",null);if(!d){d=Math.random().toString(36).slice(2,10);raw.set("dev",d)}return d})();
+let PROFILES=raw.get("profiles",[]);   // [{id,label,pass}]
+let P=null;                            // active profile
+let S={mode:"study",week:1,level:"All",type:"All",missedOnly:false,deck:[],i:0,flipped:false,answered:null,q:null};
+let missed=new Set(),mt={},sd={},wk={v:1,t:0},rs=0,stats={right:0,total:0};
+let syncState=SYNC_URL||raw.get("syncurl","")?"idle":"off",syncTime="",syncTimer=null,syncBusy=false;
+const syncUrl=()=>(SYNC_URL||raw.get("syncurl","")).replace(/\/+$/,"");
+function recalc(){let r=0,t=0;for(const k in sd){r+=sd[k].r;t+=sd[k].n}stats={right:r,total:t};missed=new Set(Object.keys(mt).filter(k=>mt[k][0]===1))}
+function persist(){store.set("mt",mt);store.set("sd",sd);store.set("wk",wk);store.set("rs",rs)}
+function loadProfile(id){
+  P=PROFILES.find(p=>p.id===id);if(!P)return;
+  PFX="p"+P.id+":";raw.set("active",P.id);
+  mt=store.get("mt",{});sd=store.get("sd",{});wk=store.get("wk",{v:1,t:0});rs=store.get("rs",0);
+  S.week=wk.v;S.level="All";S.type="All";S.missedOnly=false;S.mode="study";S.i=0;S.flipped=false;S.answered=null;S.q=null;
+  recalc();buildDeck();render();syncNow();
+}
+function migrateLegacy(){
+  if(PROFILES.length||localStorage.getItem("profiles"))return;
+  const lm=raw.get("missed",null),ls=raw.get("stats",null),lw=raw.get("week",null);
+  if(lm===null&&ls===null&&lw===null)return;
+  const id="1";PROFILES=[{id,label:"Student 1",pass:""}];raw.set("profiles",PROFILES);
+  const now=Date.now();const m={};(lm||[]).forEach(x=>m[x]=[1,now]);
+  raw.set("p1:mt",m);raw.set("p1:sd",ls&&ls.total?{[DEV]:{r:ls.right,n:ls.total,t:now}}:{});raw.set("p1:wk",{v:lw||1,t:now});raw.set("p1:rs",0);
+}
+function saveWeek(w){S.week=w;wk={v:w,t:Date.now()};persist();queueSync()}
+function setMissed(id,bad){const was=missed.has(id);if(was===bad)return;mt[id]=[bad?1:0,Date.now()];recalc();persist();queueSync()}
+function addScore(ok){const e=sd[DEV]||{r:0,n:0,t:0};e.n++;if(ok)e.r++;e.t=Date.now();sd[DEV]=e;recalc();persist();queueSync()}
+function mergeData(a,b){ // a,b: {mt,sd,wk,rs}
+  const o={mt:{},sd:{},wk:{v:1,t:0},rs:Math.max(a.rs||0,b.rs||0)};
+  for(const src of [a,b])for(const k in src.mt||{}){const v=src.mt[k];if(v[1]<o.rs)continue;if(!o.mt[k]||o.mt[k][1]<v[1])o.mt[k]=v}
+  for(const src of [a,b])for(const k in src.sd||{}){const v=src.sd[k];if(v.t<o.rs)continue;if(!o.sd[k]||o.sd[k].n<v.n)o.sd[k]=v}
+  o.wk=(a.wk&&b.wk)?(a.wk.t>=b.wk.t?a.wk:b.wk):(a.wk||b.wk||o.wk);
+  return o}
+function queueSync(){if(!syncUrl()||!P||!P.pass)return;syncState="pending";paintSync();clearTimeout(syncTimer);syncTimer=setTimeout(syncNow,2000)}
+async function syncNow(keep){
+  if(!syncUrl()||!P||!P.pass){syncState=syncUrl()?"local":"off";paintSync();return}
+  if(syncBusy){queueSync();return}
+  syncBusy=true;syncState="syncing";paintSync();
+  try{
+    const url=syncUrl()+"/profiles/"+sha256("ssat-vocab:"+P.pass)+".json";
+    const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw 0;
+    const j=await r.json();let remote={mt:{},sd:{},wk:null,rs:0};
+    if(j&&j.d){try{remote=JSON.parse(j.d)}catch(e){}}
+    const m=mergeData({mt,sd,wk,rs},remote);
+    const oldWeek=S.week,oldMissed=missed.size;
+    mt=m.mt;sd=m.sd;wk=m.wk;rs=m.rs;persist();recalc();
+    let rebuild=false;if(wk.t>0&&S.week!==wk.v&&!S.answered&&!S.flipped){S.week=wk.v;rebuild=true}
+    if(S.missedOnly&&missed.size!==oldMissed)rebuild=true;
+    const body=JSON.stringify({d:JSON.stringify({mt,sd,wk,rs}),t:Date.now()});
+    const w=await fetch(url,{method:"PUT",body,keepalive:body.length<60000});if(!w.ok)throw 0;
+    const d=new Date();syncTime=d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});syncState="ok";
+    if(rebuild){buildDeck();S.i=0}render();
+  }catch(e){syncState="offline"}
+  syncBusy=false;paintSync();
+}
+function paintSync(){const el=document.getElementById("syncst");if(el)el.textContent=syncText()}
+function syncText(){return({off:"Sync not set up",local:"This student is local only",idle:"",pending:"Saving…",syncing:"Syncing…",ok:"Synced "+syncTime,offline:"Offline, will sync later"})[syncState]||""}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncNow();else if(P&&P.pass&&syncUrl()&&syncState==="pending"){clearTimeout(syncTimer);syncNow()}});
+window.addEventListener("pagehide",()=>{if(syncState==="pending"){clearTimeout(syncTimer);syncNow()}});
+// profile picker
+function showPicker(){
+  P=null;PFX="";raw.set("active","");
+  const app=document.getElementById("app");
+  const url=syncUrl();
+  app.innerHTML=`<h1>Who's studying?</h1>
+  ${PROFILES.map(p=>`<div class="card" style="padding:14px;margin-bottom:8px;display:flex;gap:8px;align-items:center"><button class="btn" style="flex:1" onclick="pickProfile('${p.id}')">${esc(p.label)}${p.pass?" ☁":""}</button><button class="btn ghost" style="flex:0 0 auto;padding:14px 12px" onclick="delProfile('${p.id}')" aria-label="Remove">✕</button></div>`).join("")}
+  <div class="card" style="padding:14px"><div class="tag">Add a student</div>
+   <input id="pl" placeholder="Nickname (no full names)" maxlength="20" style="width:100%;padding:12px;margin:6px 0;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--bg);color:var(--ink)">
+   <input id="pp" placeholder="Sync passphrase (optional)" maxlength="60" autocapitalize="none" autocorrect="off" style="width:100%;padding:12px;margin:6px 0;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--bg);color:var(--ink)">
+   <div class="small" style="text-align:left;margin:0 0 10px">Use the same passphrase on every device to share this student's progress. Pick something long that only you know. Different students need different passphrases. Leave it blank to keep progress on this device only.</div>
+   <button class="btn" onclick="addProfile()">Add</button></div>
+  <div class="card" style="padding:14px"><div class="tag">Sync database</div>
+   ${SYNC_URL?`<div class="small" style="text-align:left;margin:0">Connected.</div>`:`<input id="su" value="${esc(url)}" placeholder="https://your-db.firebaseio.com" autocapitalize="none" autocorrect="off" style="width:100%;padding:12px;margin:6px 0;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--bg);color:var(--ink)"><button class="btn ghost" onclick="saveUrl()">Save URL</button>`}</div>`;
+}
+function saveUrl(){const v=document.getElementById("su").value.trim();raw.set("syncurl",v);syncState=v?"idle":"off";showPicker()}
+function addProfile(){
+  const l=document.getElementById("pl").value.trim()||("Student "+(PROFILES.length+1));
+  const pw=document.getElementById("pp").value.trim().toLowerCase();
+  if(pw&&PROFILES.some(p=>p.pass===pw)){alert("That passphrase is already used by another student on this device.");return}
+  const id=String(Date.now());PROFILES.push({id,label:l,pass:pw});raw.set("profiles",PROFILES);loadProfile(id);
+}
+function pickProfile(id){loadProfile(id)}
+function delProfile(id){const p=PROFILES.find(x=>x.id===id);if(!p)return;if(!confirm("Remove "+p.label+" from this device? Synced progress stays in the cloud; local-only progress is deleted."))return;
+  PROFILES=PROFILES.filter(x=>x.id!==id);raw.set("profiles",PROFILES);["mt","sd","wk","rs"].forEach(k=>{try{localStorage.removeItem("p"+id+":"+k)}catch(e){}});showPicker()}
 const $=s=>document.querySelector(s);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -798,7 +894,7 @@ function render(){
   const app=$("#app");
   const c=S.deck[S.i];
   const total=S.deck.length;
-  let h=`<h1>SSAT Vocab</h1><div class="small" style="margin:-6px 0 8px"><a href="SSAT-Study-Plan.pdf" target="_blank" rel="noopener" style="color:var(--accent)">Open 4-week study plan (PDF)</a></div>
+  let h=`<h1>SSAT Vocab</h1><div class="small" style="margin:-6px 0 4px"><a href="#" onclick="showPicker();return false" style="color:var(--accent)">${esc(P?P.label:"")} · switch</a> <span id="syncst">${syncText()}</span></div><div class="small" style="margin:-6px 0 8px"><a href="SSAT-Study-Plan.pdf" target="_blank" rel="noopener" style="color:var(--accent)">Open 4-week study plan (PDF)</a></div>
   <div class="bar">
    <div class="seg">${["study","quiz"].map(m=>`<button class="${S.mode===m?"on":""}" onclick="setMode('${m}')">${m==="study"?"Study":"Quiz"}</button>`).join("")}</div>
    <div class="seg">${[1,2,3,4,0].map(w=>`<button class="${S.week===w?"on":""}" onclick="setWeek(${w})">${w===0?"All":"Wk "+w}</button>`).join("")}</div>
@@ -840,29 +936,30 @@ function render(){
     h+=`</div>`;
     if(S.answered!==null)h+=`<div class="row"><button class="btn" onclick="next()">Next</button></div>`;
   }
-  h+=`<div class="small">Progress is saved on this phone only.<br><a href="#" onclick="resetAll();return false" style="color:var(--muted)">Reset score and missed list</a></div>`;
+  h+=`<div class="small">Progress is saved on this device${P&&P.pass&&syncUrl()?" and synced to the cloud":""}.<br><a href="#" onclick="resetAll();return false" style="color:var(--muted)">Reset score and missed list</a></div>`;
   app.innerHTML=h;
 }
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 
 // ---------- ACTIONS ----------
 function setMode(m){S.mode=m;buildDeck();render()}
-function setWeek(w){S.week=w;store.set("week",w);buildDeck();render()}
+function setWeek(w){saveWeek(w);buildDeck();render()}
 function setLevel(l){S.level=l;buildDeck();render()}
 function setType(t){S.type=t;buildDeck();render()}
 function toggleMissed(){S.missedOnly=!S.missedOnly;buildDeck();render()}
 function flip(){S.flipped=!S.flipped;render()}
 function advance(){S.i++;if(S.i>=S.deck.length){S.deck=shuffle(S.deck);S.i=0}S.flipped=false;S.answered=null;S.q=null;render()}
-function mark(id,ok){if(ok)missed.delete(id);else missed.add(id);store.set("missed",[...missed]);advance()}
+function mark(id,ok){setMissed(id,!ok);advance()}
 function answer(k){
   const c=S.deck[S.i];S.answered=k;
-  const ok=k===S.q.answer;stats.total++;if(ok)stats.right++;store.set("stats",stats);
-  if(ok)missed.delete(c.id);else missed.add(c.id);store.set("missed",[...missed]);render();
+  const ok=k===S.q.answer;addScore(ok);
+  setMissed(c.id,!ok);render();
 }
 function next(){advance()}
-function resetAll(){if(confirm("Clear quiz score and missed list?")){missed=new Set();stats={right:0,total:0};store.set("missed",[]);store.set("stats",stats);buildDeck();render()}}
+function resetAll(){if(confirm("Clear quiz score and missed list for this student?")){mt={};sd={};rs=Date.now();persist();recalc();queueSync();buildDeck();render()}}
 
-buildDeck();render();
+migrateLegacy();PROFILES=raw.get("profiles",[]);
+{const a=raw.get("active","");if(PROFILES.length===1)loadProfile(PROFILES[0].id);else if(a&&PROFILES.some(p=>p.id===a))loadProfile(a);else showPicker()}
 if("serviceWorker" in navigator&&location.protocol.startsWith("http")){navigator.serviceWorker.register("sw.js").catch(()=>{})}
 </script>
 </body>

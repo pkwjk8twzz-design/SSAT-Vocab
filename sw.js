@@ -1,5 +1,5 @@
 // Network-first: always load the newest version when online, fall back to cache offline.
-const CACHE = "ssat-vocab-v10";
+const CACHE = "ssat-vocab-v12";
 self.addEventListener("install", e => {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "index.html"])).catch(() => {}));
