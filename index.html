@@ -798,7 +798,7 @@ function render(){
   const app=$("#app");
   const c=S.deck[S.i];
   const total=S.deck.length;
-  let h=`<h1>SSAT Vocab</h1><div class="small" style="margin:-6px 0 8px"><a href="https://claude.ai/artifact/Ns3qSFumg73DFn5KLrg2uD" target="_blank" rel="noopener" style="color:var(--accent)">Open 4-week study plan</a> (sign in to Claude to view)</div>
+  let h=`<h1>SSAT Vocab</h1><div class="small" style="margin:-6px 0 8px"><a href="SSAT-Study-Plan.pdf" target="_blank" rel="noopener" style="color:var(--accent)">Open 4-week study plan (PDF)</a></div>
   <div class="bar">
    <div class="seg">${["study","quiz"].map(m=>`<button class="${S.mode===m?"on":""}" onclick="setMode('${m}')">${m==="study"?"Study":"Quiz"}</button>`).join("")}</div>
    <div class="seg">${[1,2,3,4,0].map(w=>`<button class="${S.week===w?"on":""}" onclick="setWeek(${w})">${w===0?"All":"Wk "+w}</button>`).join("")}</div>
