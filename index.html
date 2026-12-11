@@ -772,15 +772,16 @@ const DEV=(()=>{let d=raw.get("dev",null);if(!d){d=Math.random().toString(36).sl
 let PROFILES=raw.get("profiles",[]);   // [{id,label,pass}]
 let P=null;                            // active profile
 let S={mode:"study",week:1,level:"All",type:"All",missedOnly:false,deck:[],i:0,flipped:false,answered:null,q:null};
-let missed=new Set(),mt={},sd={},wk={v:1,t:0},rs=0,stats={right:0,total:0};
+let missed=new Set(),mt={},sd={},dl={},wk={v:1,t:0},rs=0,stats={right:0,total:0};
+let lastAct=Date.now();
 let syncState=SYNC_URL||raw.get("syncurl","")?"idle":"off",syncTime="",syncTimer=null,syncBusy=false;
 const syncUrl=()=>(SYNC_URL||raw.get("syncurl","")).replace(/\/+$/,"");
 function recalc(){let r=0,t=0;for(const k in sd){r+=sd[k].r;t+=sd[k].n}stats={right:r,total:t};missed=new Set(Object.keys(mt).filter(k=>mt[k][0]===1))}
-function persist(){store.set("mt",mt);store.set("sd",sd);store.set("wk",wk);store.set("rs",rs)}
+function persist(){store.set("dl",dl);store.set("mt",mt);store.set("sd",sd);store.set("wk",wk);store.set("rs",rs)}
 function loadProfile(id){
   P=PROFILES.find(p=>p.id===id);if(!P)return;
   PFX="p"+P.id+":";raw.set("active",P.id);
-  mt=store.get("mt",{});sd=store.get("sd",{});wk=store.get("wk",{v:1,t:0});rs=store.get("rs",0);
+  mt=store.get("mt",{});sd=store.get("sd",{});dl=store.get("dl",{});wk=store.get("wk",{v:1,t:0});rs=store.get("rs",0);
   S.week=wk.v;S.level="All";S.type="All";S.missedOnly=false;S.mode="study";S.i=0;S.flipped=false;S.answered=null;S.q=null;
   recalc();buildDeck();render();syncNow();
 }
@@ -790,13 +791,18 @@ function migrateLegacy(){
   if(lm===null&&ls===null&&lw===null)return;
   const id="1";PROFILES=[{id,label:"Student 1",pass:""}];raw.set("profiles",PROFILES);
   const now=Date.now();const m={};(lm||[]).forEach(x=>m[x]=[1,now]);
-  raw.set("p1:mt",m);raw.set("p1:sd",ls&&ls.total?{[DEV]:{r:ls.right,n:ls.total,t:now}}:{});raw.set("p1:wk",{v:lw||1,t:now});raw.set("p1:rs",0);
+  raw.set("p1:dl",{});raw.set("p1:mt",m);raw.set("p1:sd",ls&&ls.total?{[DEV]:{r:ls.right,n:ls.total,t:now}}:{});raw.set("p1:wk",{v:lw||1,t:now});raw.set("p1:rs",0);
 }
+const dkey=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function dlE(){const k=dkey();dl[k]=dl[k]||{};const e=dl[k][DEV]=dl[k][DEV]||{r:0,w:0,g:0,m:0,s:0,t:0};e.t=Date.now();return e}
+["touchstart","click","keydown","scroll"].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now()},{passive:true}));
+setInterval(()=>{if(P&&document.visibilityState==="visible"&&Date.now()-lastAct<60000){dlE().s+=5;store.set("dl",dl);if(!window._tk)window._tk=0;if(++window._tk%12===0)queueSync()}},5000);
 function saveWeek(w){S.week=w;wk={v:w,t:Date.now()};persist();queueSync()}
 function setMissed(id,bad){const was=missed.has(id);if(was===bad)return;mt[id]=[bad?1:0,Date.now()];recalc();persist();queueSync()}
-function addScore(ok){const e=sd[DEV]||{r:0,n:0,t:0};e.n++;if(ok)e.r++;e.t=Date.now();sd[DEV]=e;recalc();persist();queueSync()}
+function addScore(ok){const de=dlE();ok?de.r++:de.w++;const e=sd[DEV]||{r:0,n:0,t:0};e.n++;if(ok)e.r++;e.t=Date.now();sd[DEV]=e;recalc();persist();queueSync()}
 function mergeData(a,b){ // a,b: {mt,sd,wk,rs}
-  const o={mt:{},sd:{},wk:{v:1,t:0},rs:Math.max(a.rs||0,b.rs||0)};
+  const o={mt:{},sd:{},dl:{},wk:{v:1,t:0},rs:Math.max(a.rs||0,b.rs||0)};
+  for(const src of [a,b])for(const day in src.dl||{})for(const k in src.dl[day]){const v=src.dl[day][k];if(v.t<o.rs)continue;o.dl[day]=o.dl[day]||{};const c=o.dl[day][k];if(!c||c.t<v.t)o.dl[day][k]=v}
   for(const src of [a,b])for(const k in src.mt||{}){const v=src.mt[k];if(v[1]<o.rs)continue;if(!o.mt[k]||o.mt[k][1]<v[1])o.mt[k]=v}
   for(const src of [a,b])for(const k in src.sd||{}){const v=src.sd[k];if(v.t<o.rs)continue;if(!o.sd[k]||o.sd[k].n<v.n)o.sd[k]=v}
   o.wk=(a.wk&&b.wk)?(a.wk.t>=b.wk.t?a.wk:b.wk):(a.wk||b.wk||o.wk);
@@ -811,12 +817,12 @@ async function syncNow(keep){
     const r=await fetch(url,{cache:"no-store"});if(!r.ok)throw 0;
     const j=await r.json();let remote={mt:{},sd:{},wk:null,rs:0};
     if(j&&j.d){try{remote=JSON.parse(j.d)}catch(e){}}
-    const m=mergeData({mt,sd,wk,rs},remote);
+    const m=mergeData({mt,sd,dl,wk,rs},remote);
     const oldWeek=S.week,oldMissed=missed.size;
-    mt=m.mt;sd=m.sd;wk=m.wk;rs=m.rs;persist();recalc();
+    mt=m.mt;sd=m.sd;dl=m.dl;wk=m.wk;rs=m.rs;persist();recalc();
     let rebuild=false;if(wk.t>0&&S.week!==wk.v&&!S.answered&&!S.flipped){S.week=wk.v;rebuild=true}
     if(S.missedOnly&&missed.size!==oldMissed)rebuild=true;
-    const body=JSON.stringify({d:JSON.stringify({mt,sd,wk,rs}),t:Date.now()});
+    const body=JSON.stringify({d:JSON.stringify({mt,sd,dl,wk,rs}),t:Date.now()});
     const w=await fetch(url,{method:"PUT",body,keepalive:body.length<60000});if(!w.ok)throw 0;
     const d=new Date();syncTime=d.toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});syncState="ok";
     if(rebuild){buildDeck();S.i=0}render();
@@ -827,6 +833,34 @@ function paintSync(){const el=document.getElementById("syncst");if(el)el.textCon
 function syncText(){return({off:"Sync not set up",local:"This student is local only",idle:"",pending:"Saving…",syncing:"Syncing…",ok:"Synced "+syncTime,offline:"Offline, will sync later"})[syncState]||""}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncNow();else if(P&&P.pass&&syncUrl()&&syncState==="pending"){clearTimeout(syncTimer);syncNow()}});
 window.addEventListener("pagehide",()=>{if(syncState==="pending"){clearTimeout(syncTimer);syncNow()}});
+// ---------- PARENT VIEW ----------
+let PV=raw.get("pview",{pin:"",students:[]}); // students:[{label,pass}]
+function parentOpen(){
+  if(!PV.pin){const p=prompt("Create a parent PIN (4+ digits). It is stored only on this device.");if(!p||p.length<4)return;PV.pin=sha256("pin:"+p);PV.students=PROFILES.filter(x=>x.pass).map(x=>({label:x.label,pass:x.pass}));raw.set("pview",PV);return parentShow()}
+  const p=prompt("Parent PIN");if(p==null)return;if(sha256("pin:"+p)!==PV.pin){alert("Wrong PIN");return}parentShow();
+}
+async function fetchStudent(st){
+  const r=await fetch(syncUrl()+"/profiles/"+sha256("ssat-vocab:"+st.pass)+".json",{cache:"no-store"});if(!r.ok)throw 0;
+  const j=await r.json();return j&&j.d?JSON.parse(j.d):{mt:{},sd:{},dl:{}}}
+function dayRows(d){const rows=[];for(const day of Object.keys(d.dl||{}).sort().reverse()){let r=0,w=0,g=0,m=0,s=0;for(const k in d.dl[day]){const e=d.dl[day][k];r+=e.r;w+=e.w;g+=e.g;m+=e.m;s+=e.s}rows.push({day,min:Math.round(s/60),r,w,g,m})}return rows}
+function streak(rows){const set=new Set(rows.filter(x=>x.min>0||x.r+x.w+x.g+x.m>0).map(x=>x.day));let n=0;const d=new Date();if(!set.has(dkey()))d.setDate(d.getDate()-1);
+  for(;;){const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if(set.has(k)){n++;d.setDate(d.getDate()-1)}else break}return n}
+async function parentShow(){
+  const app=document.getElementById("app");
+  app.innerHTML=`<h1>Progress report</h1><div class="small" style="margin:-6px 0 8px"><a href="#" onclick="showPicker();return false" style="color:var(--accent)">Back</a></div><div id="pvb" class="small">Loading…</div>`;
+  const days=Math.ceil((new Date(2027,0,8)-new Date())/86400000);let h=`<div class="card" style="padding:14px">Test day Jan 8: <b>${days} days</b> away.</div>`;let csv="date,student,minutes,right,wrong,cards_got,cards_missed\n";
+  for(const st of PV.students){
+    try{const d=await fetchStudent(st);const rows=dayRows(d);const tot=rows.reduce((a,x)=>({min:a.min+x.min,r:a.r+x.r,w:a.w+x.w}),{min:0,r:0,w:0});
+      const week=rows.slice(0,7).reduce((a,x)=>a+x.min,0),acc=tot.r+tot.w?Math.round(100*tot.r/(tot.r+tot.w)):0;
+      h+=`<div class="card" style="padding:14px"><div class="tag">${esc(st.label)}</div><div style="margin:6px 0">Streak <b>${streak(rows)}</b> day(s) · Last 7 days <b>${week}</b> min · Quiz accuracy <b>${acc}%</b> (${tot.r}/${tot.r+tot.w}) · Words flagged missed <b>${Object.values(d.mt||{}).filter(v=>v[0]===1).length}</b></div>
+      <table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="text-align:left;color:var(--muted)"><th>Day</th><th>Min</th><th>Right</th><th>Wrong</th><th>Got/Missed</th></tr>${rows.slice(0,14).map(x=>`<tr style="border-top:1px solid var(--line)"><td>${x.day.slice(5)}</td><td>${x.min}</td><td>${x.r}</td><td>${x.w}</td><td>${x.g}/${x.m}</td></tr>`).join("")||'<tr><td colspan=5>No activity yet</td></tr>'}</table></div>`;
+      rows.forEach(x=>csv+=[x.day,st.label,x.min,x.r,x.w,x.g,x.m].join(",")+"\n");
+    }catch(e){h+=`<div class="card" style="padding:14px"><div class="tag">${esc(st.label)}</div>Could not load (offline or wrong passphrase).</div>`}}
+  h+=`<div class="card" style="padding:14px"><div class="tag">Add a student</div><input id="ql" placeholder="Nickname" style="width:100%;padding:12px;margin:6px 0;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--bg);color:var(--ink)"><input id="qp" placeholder="Student's passphrase" autocapitalize="none" autocorrect="off" style="width:100%;padding:12px;margin:6px 0;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--bg);color:var(--ink)"><button class="btn" onclick="pvAdd()">Add</button> <div style="height:8px"></div><button class="btn ghost" onclick="pvCsv()">Copy report (CSV)</button></div>`;
+  window._csv=csv;document.getElementById("app").innerHTML=`<h1>Progress report</h1><div class="small" style="margin:-6px 0 8px"><a href="#" onclick="showPicker();return false" style="color:var(--accent)">Back</a></div>`+h;
+}
+function pvAdd(){const l=document.getElementById("ql").value.trim(),p=document.getElementById("qp").value.trim().toLowerCase();if(!l||!p)return;PV.students.push({label:l,pass:p});raw.set("pview",PV);parentShow()}
+function pvCsv(){try{navigator.clipboard.writeText(window._csv);alert("Copied. Paste into a Google Sheet.")}catch(e){prompt("Copy this:",window._csv)}}
 // profile picker
 function showPicker(){
   P=null;PFX="";raw.set("active","");
@@ -839,6 +873,7 @@ function showPicker(){
    <input id="pp" placeholder="Sync passphrase (optional)" maxlength="60" autocapitalize="none" autocorrect="off" style="width:100%;padding:12px;margin:6px 0;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--bg);color:var(--ink)">
    <div class="small" style="text-align:left;margin:0 0 10px">Use the same passphrase on every device to share this student's progress. Pick something long that only you know. Different students need different passphrases. Leave it blank to keep progress on this device only.</div>
    <button class="btn" onclick="addProfile()">Add</button></div>
+  <div class="card" style="padding:14px"><button class="btn ghost" onclick="parentOpen()">Parent progress report</button></div>
   <div class="card" style="padding:14px"><div class="tag">Sync database</div>
    ${SYNC_URL?`<div class="small" style="text-align:left;margin:0">Connected.</div>`:`<input id="su" value="${esc(url)}" placeholder="https://your-db.firebaseio.com" autocapitalize="none" autocorrect="off" style="width:100%;padding:12px;margin:6px 0;border:1px solid var(--line);border-radius:10px;font-size:16px;background:var(--bg);color:var(--ink)"><button class="btn ghost" onclick="saveUrl()">Save URL</button>`}</div>`;
 }
@@ -851,7 +886,7 @@ function addProfile(){
 }
 function pickProfile(id){loadProfile(id)}
 function delProfile(id){const p=PROFILES.find(x=>x.id===id);if(!p)return;if(!confirm("Remove "+p.label+" from this device? Synced progress stays in the cloud; local-only progress is deleted."))return;
-  PROFILES=PROFILES.filter(x=>x.id!==id);raw.set("profiles",PROFILES);["mt","sd","wk","rs"].forEach(k=>{try{localStorage.removeItem("p"+id+":"+k)}catch(e){}});showPicker()}
+  PROFILES=PROFILES.filter(x=>x.id!==id);raw.set("profiles",PROFILES);["mt","sd","dl","wk","rs"].forEach(k=>{try{localStorage.removeItem("p"+id+":"+k)}catch(e){}});showPicker()}
 const $=s=>document.querySelector(s);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -949,14 +984,14 @@ function setType(t){S.type=t;buildDeck();render()}
 function toggleMissed(){S.missedOnly=!S.missedOnly;buildDeck();render()}
 function flip(){S.flipped=!S.flipped;render()}
 function advance(){S.i++;if(S.i>=S.deck.length){S.deck=shuffle(S.deck);S.i=0}S.flipped=false;S.answered=null;S.q=null;render()}
-function mark(id,ok){setMissed(id,!ok);advance()}
+function mark(id,ok){const e=dlE();ok?e.g++:e.m++;setMissed(id,!ok);advance()}
 function answer(k){
   const c=S.deck[S.i];S.answered=k;
-  const ok=k===S.q.answer;addScore(ok);
+  const ok=k===S.q.answer;addScore(ok);if(!ok){const e=dlE();e.x=e.x||[];if(e.x.length<40)e.x.push({ty:S.q.type||"",q:String(S.q.prompt||"").slice(0,90),c:String(S.q.choices[S.q.answer]).slice(0,60),p:String(S.q.choices[k]).slice(0,60),at:Date.now()});store.set("dl",dl)}
   setMissed(c.id,!ok);render();
 }
 function next(){advance()}
-function resetAll(){if(confirm("Clear quiz score and missed list for this student?")){mt={};sd={};rs=Date.now();persist();recalc();queueSync();buildDeck();render()}}
+function resetAll(){if(confirm("Clear quiz score and missed list for this student?")){mt={};sd={};dl={};rs=Date.now();persist();recalc();queueSync();buildDeck();render()}}
 
 migrateLegacy();PROFILES=raw.get("profiles",[]);
 {const a=raw.get("active","");if(PROFILES.length===1)loadProfile(PROFILES[0].id);else if(a&&PROFILES.some(p=>p.id===a))loadProfile(a);else showPicker()}
